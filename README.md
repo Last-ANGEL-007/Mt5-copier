@@ -54,4 +54,4 @@ if (!(Test-Path .env)) { Copy-Item .env.template .env }
 
 ## Project status
 
-The source is public. No open-source license has been selected. [Roadmap](ROADMAP.md) lists proposed work. Trading can cause losses even when risk checks pass.
+MT5 Copier is distributed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses. [Roadmap](ROADMAP.md) lists proposed work. Trading can cause losses even when risk checks pass.

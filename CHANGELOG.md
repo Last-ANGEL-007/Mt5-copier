@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the MIT License for MT5 Copier.
+
 - Added a disposable local dashboard preview and standalone synthetic snapshot.
 - Collected 12 V85 suites under one command and added a GitHub Actions workflow.
 - Separated optional service dependencies and documented single-terminal setup, privacy and maintenance.
