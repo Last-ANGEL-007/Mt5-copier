@@ -1,10 +1,11 @@
 # MYBOT — طريقة التشغيل الكاملة
+ابدأ من جذر المشروع بالأمر `python tools/demo.py` لمعاينة اللوحة ببيانات افتراضية، أو `python tools/check.py` لتشغيل الاختبارات. الأوامر دي لا تحتاج حسابات. قبل تشغيل أي بوت راجع الحساب التجريبي ومسار المنصة واضبط `DASHBOARD_HOST=127.0.0.1`. شغّل `python setup_one_telegram_login.py` مرة واحدة والبوتات متوقفة. راجع [دليل التشغيل](README.md) قبل تشغيل عدة حسابات.
 
 ## الخطوة 1: تثبيت المتطلبات
 
 ```powershell
 cd C:\MYBOT
-pip install telethon anthropic MetaTrader5 python-dotenv pillow pytesseract redis prometheus_client psutil
+python -m pip install -r requirements.txt
 ```
 
 ## الخطوة 2: إعداد .env
@@ -26,7 +27,9 @@ NOTIFY_CHAT_ID=your_chat_id
 
 وضيف قنوات التيليجرام بتاعتك في `CHANNELS` جوه ملف `bot_*.py` المناسب (رقم القناة : اسم للعرض). النسخة دي جاية من غير أي قنوات أو حسابات جاهزة.
 
-## الخطوة 3: Redis
+## الخطوة 3: Redis اختياري للتشغيل الموزع فقط
+
+ثبّت الحزم الإضافية بالأمر `python -m pip install -r requirements-optional.txt` لو هتستخدم الخدمات دي.
 
 ```powershell
 net start Redis
@@ -51,8 +54,8 @@ python mt5_supervisor.py
 ## الخطوة 6 (اختياري): Dashboard
 
 ```powershell
-pip install fastapi uvicorn
-uvicorn dashboard_api:app --host 0.0.0.0 --port 8080
+python -m pip install -r requirements-optional.txt
+uvicorn dashboard_api:app --host 127.0.0.1 --port 8080
 # افتح: http://localhost:8080
 ```
 
