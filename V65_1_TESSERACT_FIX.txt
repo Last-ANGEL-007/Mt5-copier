@@ -1,0 +1,8 @@
+V65.1 Tesseract installer encoding fix
+
+- Replaced Arabic status/error strings with ASCII-only text.
+- Compatible with Windows PowerShell 5.1 default file decoding.
+- Tries UB-Mannheim.TesseractOCR first and tesseract-ocr.tesseract as fallback.
+- Downloads ara.traineddata from the official tesseract-ocr/tessdata_fast repository.
+- Sets machine TESSERACT_PATH and TESSDATA_PREFIX.
+- Adds the Tesseract installation directory to the machine PATH.

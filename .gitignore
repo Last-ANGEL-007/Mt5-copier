@@ -1,0 +1,68 @@
+# Secrets and local credentials
+.env
+.env.*
+!.env.template
+*.session
+sessions/
+*.session-*
+*.pem
+*.key
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+pip-build-env-*/
+pip-ephem-wheel-cache-*/
+pip-install-*/
+pip-metadata-*/
+pip-unpack-*/
+
+# Runtime logs, process files, and captured messages
+*.log
+log*.txt
+boot_log.txt
+*_tail.txt
+failed_signals/
+run/
+bot_test_*/
+*.pid
+*.lock
+tg_alive_*.txt
+tg_status_*.txt
+
+# Runtime databases and journals
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Generated bot state
+heartbeat_*.json
+metrics_*.json
+channel_context_*.json
+channel_loss_pause_*.json
+channel_pauses*.json
+channel_performance_*.json
+daily_realized_*.json
+daily_trade_quota_*.json
+open_positions_*.json
+signal_cache*.json
+trade_audit_state*.json
+trailing_state*.json
+zone_screenshot_context_*.json
+audit_static_summary.json
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

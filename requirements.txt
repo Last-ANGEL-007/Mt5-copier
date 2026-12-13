@@ -1,0 +1,6 @@
+MetaTrader5
+Pillow
+psutil
+pytesseract
+python-dotenv
+Telethon

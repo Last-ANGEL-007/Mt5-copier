@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#6366f1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>MYBOT Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0e1a;color:#e0e6ff;font-family:"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+header{background:#111827;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:11px}.logo-icon{background:#6366f1;width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800}.logo h1{font-size:18px}.logo p,.status{font-size:11px;color:#7c879c}.status{text-align:left}.live-row{display:flex;align-items:center;gap:7px;direction:ltr}.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite}.live-dot.bad{background:#ef4444}.live-dot.warn{background:#f59e0b}@keyframes pulse{50%{opacity:.35}}
+#health{display:none;margin:12px 22px 0;padding:10px 13px;border-radius:8px;background:#422006;color:#fcd34d;border:1px solid #78350f;font-size:12px}
+.summary{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:14px;padding:20px 22px}.card{background:#111827;border-radius:11px;padding:17px;border-top:3px solid}.card.total{border-color:#6366f1}.card.wins{border-color:#22c55e}.card.losses{border-color:#ef4444}.card.gross{border-color:#f59e0b}.card.net{border-color:#8b5cf6}.card label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#778197}.card .val{font-size:28px;font-weight:800;margin:7px 0 3px}.card .sub{font-size:10px;color:#6b7280}
+section{padding:0 22px 22px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#818cf8;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #1f2937}.brokers{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}.broker{background:#111827;border-radius:8px;padding:10px;border:1px solid #1f2937}.broker .name{font-size:11px;font-weight:700;margin-bottom:6px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px}.stat{font-size:9px}.stat span{color:#6b7280}.pnl{font-size:13px;font-weight:800;margin-top:7px}.bar{height:3px;background:#1f2937;border-radius:2px;margin-top:6px;overflow:hidden}.bar-fill{height:100%;transition:width .4s}
+.table-scroll{overflow:auto;border:1px solid #1f2937;border-radius:9px}.trades-table{width:100%;border-collapse:collapse;font-size:12px;min-width:820px}.trades-table th{background:#1f2937;padding:9px 11px;text-align:right;color:#a2abba;font-size:10px;position:sticky;top:0}.trades-table td{padding:9px 11px;border-bottom:1px solid #1f2937;white-space:nowrap}.trades-table tr:hover td{background:#111827}.badge{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}.badge.WIN{background:#14532d;color:#4ade80}.badge.LOSS{background:#450a0a;color:#f87171}.badge.BE{background:#1f2937;color:#cbd5e1}.badge.BUY{background:#0c1a3a;color:#60a5fa}.badge.SELL{background:#2d0808;color:#f87171}.stale{color:#f59e0b;font-size:10px}.empty{text-align:center;padding:32px;color:#596276;font-size:13px}.green{color:#22c55e}.red{color:#ef4444}.yellow{color:#f59e0b}.purple{color:#a78bfa}
+@media(max-width:800px){header{padding:10px 12px}.logo h1{font-size:15px}.summary{grid-template-columns:repeat(2,1fr);padding:12px;gap:9px}.summary .card:last-child{grid-column:1/-1}.card .val{font-size:23px}section{padding:0 12px 17px}#health{margin:10px 12px 0}.status{max-width:150px}.logo p{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-icon">M5</div><div><h1>MYBOT Dashboard</h1><p>FINAL175 · Real-time multi-broker ledger</p></div></div>
+  <div class="status"><div class="live-row"><span id="live-label">LIVE · 3s</span><span class="live-dot" id="live-dot"></span></div><div>اليوم <b id="today">----</b> · تحديث <b id="updated">--:--:--</b></div></div>
+</header>
+<div id="health"></div>
+
+<div class="summary">
+  <div class="card total"><label>Total Trades</label><div class="val purple" id="s-total">0</div><div class="sub" id="s-brokers">0 brokers active</div></div>
+  <div class="card wins"><label>Wins</label><div class="val green" id="s-wins">0</div><div class="sub" id="s-wr">Win Rate: 0%</div></div>
+  <div class="card losses"><label>Losses</label><div class="val red" id="s-losses">0</div><div class="sub" id="s-be">0 BE</div></div>
+  <div class="card gross"><label>Gross Profit</label><div class="val yellow" id="s-gross">+$0.00</div><div class="sub" id="s-gloss">Loss: -$0.00</div></div>
+  <div class="card net"><label>Net P&amp;L</label><div class="val" id="s-net">+$0.00</div><div class="sub">كل الحسابات</div></div>
+</div>
+
+<section><h2>🏦 الحسابات</h2><div class="brokers" id="brokers-grid"><div class="empty">جاري التحميل…</div></div></section>
+<section><h2>📡 القنوات</h2><div class="brokers" id="channels-grid"><div class="empty">جاري التحميل…</div></div></section>
+<section><h2>🔴 الصفقات المفتوحة</h2><div id="open-wrap"><div class="empty">لا توجد صفقات مفتوحة</div></div></section>
+<section><h2>✅ كل الصفقات المقفولة اليوم</h2><div id="trades-wrap"><div class="empty">جاري التحميل…</div></div></section>
+
+<script>
+const C={EXNESS:'#00d4aa',VALETAX:'#ff6b35',VANTAGE:'#7c5cbf',XLENCE:'#ffd740',SUPREMEFX:'#ff3d57',WELTRADE:'#29b6f6',JUSTMARKETS:'#26c6da'};
+const fmt=n=>(Number(n)>=0?'+$':'-$')+Math.abs(Number(n)||0).toFixed(2);
+const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const table=html=>`<div class="table-scroll">${html}</div>`;
+
+function renderHealth(d){
+  const bad=(d.snapshot_status||[]).filter(s=>s.state!=='FRESH');
+  const box=document.getElementById('health');
+  const dot=document.getElementById('live-dot');
+  if(!bad.length){box.style.display='none';dot.className='live-dot';document.getElementById('live-label').textContent='LIVE · 3s';return;}
+  box.style.display='block';dot.className='live-dot warn';
+  box.textContent='⚠️ بيانات الصفقات المفتوحة متأخرة: '+bad.map(s=>`${s.tag} (${s.age==null?'لا يوجد ملف':Math.round(s.age)+'ث'})`).join('، ');
+  document.getElementById('live-label').textContent='LIVE · تحذير بيانات';
+}
+
+function render(d){
+  document.getElementById('today').textContent=d.date||'----';document.getElementById('updated').textContent=d.updated||'--:--:--';renderHealth(d);
+  const t=Number(d.total||0),w=Number(d.wins||0),l=Number(d.losses||0),be=Number(d.be||0),wr=t?((w/t)*100).toFixed(1):'0.0';
+  document.getElementById('s-total').textContent=t;document.getElementById('s-brokers').textContent=`${(d.bots||[]).filter(b=>b.trades.length).length} brokers active`;
+  document.getElementById('s-wins').textContent=w;document.getElementById('s-wr').textContent=`Win Rate: ${wr}%`;document.getElementById('s-losses').textContent=l;document.getElementById('s-be').textContent=`${be} BE`;
+  document.getElementById('s-gross').textContent=fmt(d.gross);document.getElementById('s-gloss').textContent=`Loss: ${fmt(d.total_loss)}`;
+  const net=document.getElementById('s-net');net.textContent=fmt(d.net);net.className=`val ${Number(d.net)>=0?'green':'red'}`;
+
+  document.getElementById('brokers-grid').innerHTML=(d.bots||[]).map(b=>{const color=C[b.tag]||'#6366f1',n=b.trades.length,rate=n?Math.round((b.wins/n)*100):0;return`<div class="broker"><div class="name" style="color:${color}">${esc(b.tag)}</div><div class="stats"><div class="stat"><span>Trades:</span> ${n}</div><div class="stat"><span>Signals:</span> ${Number(b.signals||0)}</div><div class="stat"><span>Wins:</span> <b class="green">${b.wins}</b></div><div class="stat"><span>Loss:</span> <b class="red">${b.losses}</b></div></div><div class="pnl ${b.net>=0?'green':'red'}">${fmt(b.net)}</div><div class="bar"><div class="bar-fill" style="width:${rate}%;background:${color}"></div></div></div>`}).join('');
+
+  const agg={};(d.closed_trades||[]).forEach(x=>{const name=(x.channel||'').trim()||'—';if(!agg[name])agg[name]={n:0,w:0,l:0,net:0};const a=agg[name];a.n++;if(x.result==='WIN')a.w++;else if(x.result==='LOSS')a.l++;a.net+=Number(x.pnl||0)});
+  const channels=Object.entries(agg).sort((a,b)=>b[1].net-a[1].net);document.getElementById('channels-grid').innerHTML=channels.length?channels.map(([name,a])=>{const rate=a.n?Math.round(a.w/a.n*100):0;return`<div class="broker"><div class="name purple">${esc(name)}</div><div class="stats"><div class="stat"><span>Trades:</span> ${a.n}</div><div class="stat"><span>Wins:</span> <b class="green">${a.w}</b></div><div class="stat"><span>Loss:</span> <b class="red">${a.l}</b></div><div class="stat"><span>WR:</span> ${rate}%</div></div><div class="pnl ${a.net>=0?'green':'red'}">${fmt(a.net)}</div></div>`}).join(''):'<div class="empty">لا توجد صفقات مقفولة اليوم</div>';
+
+  const open=d.open_pos||[];document.getElementById('open-wrap').innerHTML=open.length?table(`<table class="trades-table"><thead><tr><th>الوقت</th><th>Broker</th><th>Ticket</th><th>Action</th><th>Symbol</th><th>Entry</th><th>SL</th><th>Profit</th><th>Channel</th><th>الحالة</th></tr></thead><tbody>${open.map(o=>{const color=C[o.bot]||'#6366f1',p=Number(o.profit||0);return`<tr><td>${esc(o.time||'--:--')}</td><td><span class="badge" style="background:${color}22;color:${color}">${esc(o.bot)}</span></td><td>${esc(o.ticket)}</td><td><span class="badge ${esc(o.action)}">${esc(o.action)}</span></td><td>${esc(o.symbol)}</td><td>${esc(o.entry)}</td><td class="red">${esc(o.sl)}</td><td class="${p>=0?'green':'red'}"><b>${fmt(p)}</b></td><td class="purple">${esc(o.channel||o.comment||'—')}</td><td>${o.snapshot_stale?'<span class="stale">متأخر</span>':'<span class="green">مباشر</span>'}</td></tr>`}).join('')}</tbody></table>`):'<div class="empty">لا توجد صفقات مفتوحة</div>';
+
+  const closed=d.closed_trades||[];document.getElementById('trades-wrap').innerHTML=closed.length?table(`<table class="trades-table"><thead><tr><th>الإغلاق</th><th>Broker</th><th>Ticket</th><th>Action</th><th>Symbol</th><th>P&amp;L</th><th>Result</th><th>Channel</th></tr></thead><tbody>${closed.map(x=>{const color=C[x.bot]||'#6366f1';return`<tr><td style="font-family:monospace">${esc(x.time||'--:--')}</td><td><span class="badge" style="background:${color}22;color:${color}">${esc(x.bot)}</span></td><td>${esc(x.ticket)}</td><td><span class="badge ${esc(x.action)}">${esc(x.action)}</span></td><td>${esc(x.symbol)}</td><td class="${x.pnl>0?'green':x.pnl<0?'red':''}"><b>${x.result==='?'?'?':fmt(x.pnl)}</b></td><td><span class="badge ${x.result==='?'?'BE':esc(x.result)}">${esc(x.result)}</span></td><td class="purple">${esc(x.channel||'—')}</td></tr>`}).join('')}</tbody></table>`):'<div class="empty">لا توجد صفقات مقفولة اليوم</div>';
+}
+
+let refreshing=false;
+async function refresh(){
+  if(refreshing)return;refreshing=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
+  try{const r=await fetch(`/api/data?t=${Date.now()}`,{cache:'no-store',signal:controller.signal});if(!r.ok)throw new Error(`HTTP ${r.status}`);render(await r.json())}
+  catch(e){document.getElementById('live-label').textContent='غير متصل';document.getElementById('live-dot').className='live-dot bad'}
+  finally{clearTimeout(timer);refreshing=false}
+}
+refresh();setInterval(refresh,3000);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js?v=85.15').catch(()=>{})}
+</script>
+</body>
+</html>

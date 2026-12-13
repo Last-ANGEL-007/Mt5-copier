@@ -1,0 +1,15 @@
+# prometheus.yml — MYBOT Scrape Config
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: mybot
+    static_configs:
+      - targets:
+          - localhost:9090  # EXNESS
+          - localhost:9091  # VALETAX
+          - localhost:9092  # VANTAGE
+          - localhost:9093  # XLENCE
+          - localhost:9094  # SUPREMEFX
+          - localhost:9095  # WELTRADE
+          - localhost:9096  # JUSTMARKETS
