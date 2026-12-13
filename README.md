@@ -1,84 +1,57 @@
-# Mt5-copier — Telegram to MetaTrader 5 signal copier
+# MT5 Copier
 
-A Python bot that listens to Telegram signal channels you configure and
-copies gold (XAUUSD) trade signals to MetaTrader 5, with risk guards,
-channel performance tracking, a watchdog/supervisor, and a local dashboard.
+[العربية](START_HERE.md) · [Security](SECURITY.md) · [Maintenance](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
 
-This is a sanitized public copy: it contains no credentials, no Telegram
-account or channel data, and no broker account details. You supply all of
-those locally through `.env` and the `CHANNELS` map in each `bot_*.py`.
+MT5 Copier reads XAUUSD messages from configured Telegram channels, checks signals against local rules and submits eligible orders to MetaTrader 5. A local dashboard brings together closed trades, open positions and the freshness of broker snapshots.
 
-## Included
+**Start with the preview.** The broker launchers can place real orders. The preview runs separately with invented records and never starts a launcher.
 
-- Shared trading and parsing engine (`core_bot.py`)
-- Seven broker launchers (`bot_exness.py`, `bot_valetax.py`, ...)
-- Telegram ingestion and session setup helpers
-- MT5 supervision, watchdog, health metrics, and dashboard
-- Redis and Grafana configuration
-- Regression and core test suites
-- Windows and Linux start/stop scripts
+## Explore without accounts
 
-## Setup
+From the repository root with Python 3.12, run either command separately.
 
-1. Install dependencies (MetaTrader 5 and Tesseract OCR must also be
-   installed on the Windows host):
+| Command | What to expect |
+| --- | --- |
+| `python tools/demo.py` | Open the printed local URL. Seven broker panels use synthetic records. Press Ctrl+C to stop. |
+| `python tools/check.py` | Run the 12 V85 suites through V85.18, including the dashboard tests. A failure returns a nonzero exit code. |
 
-   ```powershell
-   py -m pip install -r requirements.txt
-   ```
+For a static view, download [the standalone dashboard](docs/preview.html) and open it locally. All figures are illustrative. The offline suites cover selected code paths with fixtures and a loopback HTTP server. Broker execution, Telegram delivery and profitability remain unverified.
 
-2. Copy `.env.template` to `.env` and fill in your own values:
-   Telegram API credentials, your phone number, and for each broker you
-   use its MT5 login, password, and server name
-   (for example `EXNESS_LOGIN`, `EXNESS_PASSWORD`, `EXNESS_SERVER`).
+## How a signal moves through the system
 
-3. Add your own Telegram channels to the `CHANNELS` map in the relevant
-   `bot_*.py` file, mapping each channel ID to a display name:
-
-   ```python
-   CHANNELS = {
-       -1001234567890: "Example Channel",
-   }
-   ```
-
-   Optional per-channel settings (edit-polling, split-signal channels,
-   VIP/no-cooldown lists, per-channel risk overrides, ...) are empty by
-   default; add channel IDs to them as needed.
-
-4. Create a Telegram session once:
-
-   ```powershell
-   python setup_one_telegram_login.py
-   ```
-
-5. Start everything:
-
-   ```powershell
-   .\START.bat
-   ```
-
-See `START_HERE.md` and `DEPLOY_README.md` for more detail.
-
-## Security
-
-Never commit `.env`, Telegram session files (`*.session`), MT5
-credentials, logs, databases, or runtime state. The repository
-`.gitignore` excludes these files. Keep the dashboard bound to
-`127.0.0.1` unless you set a `DASHBOARD_TOKEN`.
-
-## Validation
-
-Run the current V85 regression suite from the project root:
-
-```powershell
-python V85_REGRESSION_TEST.py
-python V85_8_REGRESSION_TEST.py
+```mermaid
+flowchart TD
+  T[Telegram updates] --> P[Message parsing and OCR]
+  P --> G{Duplicate and risk checks}
+  G -->|Rejected| S[Skip signal]
+  G -->|Eligible| M[MT5 terminal]
+  M --> L[Logs and position snapshots]
+  L --> D[Local dashboard]
+  W[Watchdog] -. monitors .-> B[Broker processes]
+  B --> P
 ```
 
-Older test files are retained as historical regression references.
+Each launcher supplies account settings and a channel map to [core_bot.py](core_bot.py). The shared engine processes messages and tracks orders. Repeated messages, delayed edits and reconnects can produce unexpected results. Check terminal history before retrying an order. A stale snapshot reflects the last available data.
 
-## Disclaimer
+## Configure one Windows demo terminal
 
-Trading involves substantial risk of loss. This software is provided
-as-is, without warranty. Test on a demo account first and review the
-risk settings before using it with real money.
+Use a separate working copy for private settings. Install a compatible 64-bit Python, the broker's MetaTrader 5 terminal and Tesseract for image recognition. From PowerShell in a fresh checkout run
+
+```powershell
+py -3.12 -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.template .env }
+```
+
+1. Enter your own Telegram API ID, hash and phone number in `.env`. Clear unused API placeholders. Keep `DASHBOARD_HOST=127.0.0.1`. Review [data handling](SECURITY.md) before enabling external parsers.
+2. Choose Exness, JustMarkets, SupremeFX, Valetax, Vantage, Weltrade or Xlence. For example, set `EXNESS_LOGIN`, `EXNESS_PASSWORD` and `EXNESS_SERVER` for a demo account. Verify the terminal path, account, symbol, lot limits and risk settings before starting.
+3. In the private copy of the chosen launcher, set `CHANNELS` to a mapping such as `{-1001234567890: "Example"}`. Local changes to these tracked files can accidentally expose channel IDs.
+4. With all launchers stopped, run `python setup_one_telegram_login.py` once. Protect the master session and all copies.
+5. For the Exness example run `python bot_exness.py` only after confirming the demo account. In a second activated shell run `python mt5_dashboard.py` and open http://127.0.0.1:8051. Verify positions directly in MT5 before stopping any process.
+
+`START.bat` starts the multi-broker watchdog, supervisor and dashboard. Avoid running it alongside individual launchers. For optional Redis, metrics or FastAPI components see [requirements-optional.txt](requirements-optional.txt).
+
+## Project status
+
+The source is public. No open-source license has been selected. [Roadmap](ROADMAP.md) lists proposed work. Trading can cause losses even when risk checks pass.

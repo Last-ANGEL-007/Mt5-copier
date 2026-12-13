@@ -1,0 +1,5 @@
+# Optional services only. Install the base requirements separately.
+redis
+prometheus-client
+fastapi
+uvicorn
